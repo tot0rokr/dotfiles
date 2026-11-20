@@ -376,6 +376,50 @@ if command -v starship >/dev/null 2>&1; then
     # only ends early (the modules may skip one prompt), so keep errors only.
     export STARSHIP_LOG=error
     declare -F starship_precmd >/dev/null || eval "$(starship init bash)"
+    # PS0 prints once a command is read, before it runs: a gray rule as wide as
+    # the prompt's bar line splits the command from its output. starship keeps
+    # its own timer at the front of PS0, so append; the case stops a re-sourced
+    # bashrc from adding a second rule. __prompt_finish cuts the rule from a
+    # ready-made one, which forks nothing per command.
+    printf -v __ps0_rule '%*s' 500 ''
+    __ps0_rule=${__ps0_rule// /-}
+    case $PS0 in
+    *__ps0_*) ;;
+    *) PS0+='${__ps0_line}' ;;
+    esac
+    # Runs after starship_precmd renders PS1 and measures its bar: skip the
+    # blank line add_newline opens PS1 with, keep the first line, drop the
+    # \[...\] wrapped escapes and the trailing spaces that show no color. Each
+    # pass removes at least one \[, so a stray one cannot loop forever. In
+    # plain mode "$ " then takes PS1's place; the rule keeps the bar's width.
+    __prompt_finish() {
+        local status=$? line=${PS1#$'\n'} rest
+        line=${line%%$'\n'*}
+        while [[ $line == *'\['* ]]; do
+            rest=${line#*'\['}
+            line=${line%%'\['*}${rest#*'\]'}
+        done
+        line=${line%"${line##*[! ]}"}
+        rest=${#line}
+        ((COLUMNS > 0 && rest > COLUMNS)) && rest=$COLUMNS
+        __ps0_line=$'\e[90m'${__ps0_rule:0:rest}$'\e[0m\n'
+        [[ ${__prompt_plain-} ]] && PS1='$ '
+        return $status
+    }
+    __prompt_has_hook __prompt_finish ||
+        PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND; }__prompt_finish"
+    # prompt-plain toggles a bare "$ " prompt and an empty PS2 in this shell,
+    # to copy commands and their output for others. Other shells keep theirs.
+    prompt-plain() {
+        if [[ ${__prompt_plain-} ]]; then
+            unset __prompt_plain
+            PS2=$__prompt_plain_ps2
+        else
+            __prompt_plain=1
+            __prompt_plain_ps2=$PS2
+            PS2=
+        fi
+    }
     starship_precmd_user_func=__prompt_git_status
     __prompt_theme_sync
     __prompt_os_init

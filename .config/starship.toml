@@ -30,6 +30,10 @@ $cmd_duration\
 $line_break\
 $character"""
 
+# PS2: nothing, so lines continued with `\` copy and paste as typed. The PS0
+# rule (common.bash) already sets the command apart from its output.
+continuation_prompt = ''
+
 # Colors come from the segment keys (user_bg, dir_fg, ...) of the prompt
 # palettes near the end of this file. This is the default; `prompt-theme`
 # (common.bash) picks another one.

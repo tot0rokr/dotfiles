@@ -305,6 +305,8 @@ source-file -F "#{d:current_file}/common.conf"
   - `prompt-theme`은 목록을 보여 주고 지금 셸이 쓰는 팔레트에 `*`를 붙인다. `prompt-theme 이름`이나 `prompt-theme next`로 바꾼다.
   - 고른 이름은 `~/.local/state/starship/palette`에 남아 NFS 홈을 함께 쓰는 모든 호스트가 따른다. 호스트마다 그 팔레트로 바꾼 `starship.toml` 사본을 프롬프트 캐시(`/run/user/<uid>/prompt-cache`)에 만들고 `STARSHIP_CONFIG`가 사본을 가리킨다.
   - 같은 호스트에서 사본을 쓰던 셸은 다음 프롬프트부터 바뀌고, 그 밖의 셸은 새로 시작할 때 바뀐다. 사본은 셸이 시작하거나 `prompt-theme`을 실행할 때 `starship.toml`이나 고른 이름보다 오래됐으면 다시 만든다.
+- 프롬프트 모양: 첫 줄은 막대, 둘째 줄은 `❯ `다. `\`로 이어지는 줄(PS2)에는 아무것도 붙이지 않아 복사한 그대로 붙여 넣을 수 있다. 명령을 실행하기 직전(PS0)에는 막대 폭만큼 회색 `-` 구분선을 그어 명령과 출력을 나눈다.
+  - `prompt-plain`은 지금 셸의 PS1을 `$ `로, PS2를 빈 문자열로 바꾸고, 한 번 더 실행하면 되돌린다. 명령과 출력을 복사해 공유할 때 쓴다. 구분선은 그대로 남는다.
 
 `XDG_*` 값을 바꾸려면 `~/.bashrc`가 실행되기 전(로그인 환경)에 정한다. `~/.bashrc`의 블록이 그 값으로 `env.bash`와 `common.bash`를 찾는다.
 
