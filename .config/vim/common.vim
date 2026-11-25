@@ -880,6 +880,7 @@ nnoremap <silent> <C-w>n :call ToggleNERDTreeFocus()<CR>
 
 " highlight
 nnoremap <leader><leader>/ :noh<cr>
+nnoremap <leader>/ :set ignorecase! ignorecase?<CR>
 
 
 " -------------------------------- save backup -------------------------------
