@@ -521,7 +521,7 @@ let g:coc_global_extensions = [
             \ 'coc-flutter',
             \ 'coc-cmake'
             \ ]
-" coc-clangd     --> sudo apt-get install clangd-12
+" coc-clangd     --> dotfiles bootstrap user --only clangd
 nnoremap <silent> <leader>p  :<C-u>CocList -A --normal yank<cr>
 
 autocmd FileType css setl iskeyword+=-
