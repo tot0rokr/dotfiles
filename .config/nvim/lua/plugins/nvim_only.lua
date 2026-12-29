@@ -38,6 +38,9 @@ return {
     -- MarkDown. dev: the fork checkout at ~/render-markdown.nvim when this host
     -- has one (plugin_manager.lua), upstream otherwise
     { "MeanderingProgrammer/render-markdown.nvim", dev = true },
+    -- mermaid diagrams. The fork's branch has the width fitting and
+    -- hide_while_editing, which are not in upstream (cavanaug/)
+    { "tot0rokr/render-markdown-mermaid.nvim", branch = "hide-while-editing" },
 
     -- indent guide
     "lukas-reineke/indent-blankline.nvim",

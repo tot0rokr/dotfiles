@@ -210,6 +210,21 @@ pcall(function()
     vim.schedule(md_highlights)
 end)
 
+-- mermaid diagrams instead of their fences, drawn by termaid; the source shows
+-- while the cursor is in it, and Enter there opens a viewer to scroll in
+if vim.fn.executable("termaid") == 1 then
+    pcall(function()
+        require("render-markdown-mermaid").setup({
+            -- it would replace the render-markdown setup above
+            auto_setup_render_markdown = false,
+            cmd = { "termaid" },
+            cli = { padding_x = 2, padding_y = 1 },
+            replace = true,
+            hide_while_editing = true,
+        })
+    end)
+end
+
 -- <leader>yy yanks the markdown code block under the cursor (honors "x prefixes),
 -- <leader>Y yanks it to the clipboard ("+);
 -- lua/md_yank.lua needs only the markdown parser, not render-markdown
@@ -251,6 +266,8 @@ require("scrollbar").setup({
     show_in_active_only = false,
     hide_if_all_visible = false,
     handlers = { search = true },
+    -- the cursor mark would cover a character of the mermaid viewer
+    excluded_filetypes = vim.list_extend({ "mermaid-preview" }, require("scrollbar.config").get().excluded_filetypes),
     marks = {
         Search = { color = search_bg and string.format("#%06x", search_bg) or nil },
     },
