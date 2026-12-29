@@ -225,20 +225,23 @@ if vim.fn.executable("termaid") == 1 then
     end)
 end
 
--- <leader>yy yanks the markdown code block under the cursor (honors "x prefixes),
--- <leader>Y yanks it to the clipboard ("+);
--- lua/md_yank.lua needs only the markdown parser, not render-markdown
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "markdown",
-    callback = function(args)
-        vim.keymap.set("n", "<leader>yy", function()
-            require("md_yank").code()
-        end, { buffer = args.buf, desc = "Yank code block under cursor" })
-        vim.keymap.set("n", "<leader>Y", function()
-            require("md_yank").code("+")
-        end, { buffer = args.buf, desc = "Yank code block under cursor to clipboard" })
-    end,
-})
+-- additions to render-markdown, only where it is installed:
+-- <leader>yy yanks the code block under the cursor (honors "x prefixes),
+-- <leader>Y yanks it to the clipboard ("+), and the cursor skips hidden rows
+if pcall(require, "render-markdown") then
+    vim.api.nvim_create_autocmd("FileType", {
+        pattern = "markdown",
+        callback = function(args)
+            vim.keymap.set("n", "<leader>yy", function()
+                require("md_yank").code()
+            end, { buffer = args.buf, desc = "Yank code block under cursor" })
+            vim.keymap.set("n", "<leader>Y", function()
+                require("md_yank").code("+")
+            end, { buffer = args.buf, desc = "Yank code block under cursor to clipboard" })
+            require("md_skip_hidden").attach(args.buf)
+        end,
+    })
+end
 
 -- smooth scrolling (smoothie.nvim); the key list is g:smoothie_remapped_commands in ~/.config/vim/plugins.vim
 local ok_smoothie, smoothie = pcall(require, 'smoothie')

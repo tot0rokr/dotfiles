@@ -43,6 +43,7 @@
 !.config/nvim/init.vim
 !.config/nvim/lua/
 !.config/nvim/lua/init.lua
+!.config/nvim/lua/md_skip_hidden.lua
 !.config/nvim/lua/md_yank.lua
 !.config/nvim/lua/plugin_manager.lua
 !.config/nvim/lua/plugins/
