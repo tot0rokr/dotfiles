@@ -211,7 +211,8 @@ pcall(function()
 end)
 
 -- mermaid diagrams instead of their fences, drawn by termaid; the source shows
--- while the cursor is in it, and Enter there opens a viewer to scroll in
+-- while the cursor is in it, and Enter there opens a viewer to scroll in, where
+-- Y yanks the whole diagram, also to the clipboard ("+)
 if vim.fn.executable("termaid") == 1 then
     pcall(function()
         require("render-markdown-mermaid").setup({
@@ -221,6 +222,17 @@ if vim.fn.executable("termaid") == 1 then
             cli = { padding_x = 2, padding_y = 1 },
             replace = true,
             hide_while_editing = true,
+        })
+        vim.api.nvim_create_autocmd("FileType", {
+            pattern = "mermaid-preview",
+            callback = function(args)
+                vim.keymap.set("n", "Y", function()
+                    local lines = vim.api.nvim_buf_get_lines(args.buf, 0, -1, false)
+                    vim.fn.setreg("+", lines, "l")
+                    vim.fn.setreg('"', lines, "l")
+                    vim.api.nvim_echo({ { ("%d lines yanked"):format(#lines) } }, true, {})
+                end, { buffer = args.buf, desc = "Yank the whole diagram" })
+            end,
         })
     end)
 end
